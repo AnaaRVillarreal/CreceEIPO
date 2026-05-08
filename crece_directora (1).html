@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Crece Enriqueciendo Vidas — Sistema</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --verde:       #3a7d44;
+    --verde-medio: #5a9e63;
+    --verde-claro: #d6ecd9;
+    --verde-oscuro:#264d2c;
+    --blanco:      #f8fdf8;
+    --gris-claro:  #edf2ed;
+    --gris-medio:  #b8c8ba;
+    --gris-texto:  #4a5c4d;
+    --negro:       #1a2b1c;
+    --rojo:        #c94040;
+    --naranja:     #d97c2b;
+    --azul:        #2b6cb0;
+    --font-head:   'DM Serif Display', serif;
+    --font-body:   'DM Sans', sans-serif;
+    --radio:       10px;
+    --shadow:      0 2px 12px rgba(30,60,35,.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--gris-claro); color: var(--negro); font-size: 14px; }
+
+  /* ─── UTILIDADES ────────────────────────────────────── */
+  .hidden { display: none !important; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border: none; border-radius: var(--radio);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: opacity .15s, transform .1s;
+  }
+  .btn:hover { opacity: .88; transform: translateY(-1px); }
+  .btn-primary   { background: var(--verde); color: #fff; }
+  .btn-secondary { background: var(--verde-claro); color: var(--verde-oscuro); }
+  .btn-danger    { background: var(--rojo); color: #fff; }
+  .btn-outline   { background: transparent; border: 1.5px solid var(--verde); color: var(--verde); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-green  { background: var(--verde-claro); color: var(--verde-oscuro); }
+  .badge-orange { background: #fde8cc; color: #7a3d00; }
+  .badge-red    { background: #fcdede; color: #7a0000; }
+  .badge-blue   { background: #d8eaf8; color: #1a3d6e; }
+  .badge-gray   { background: var(--gris-claro); color: var(--gris-texto); }
+
+  /* ─── LOGIN ────────────────────────────────────────── */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--verde-oscuro);
+  }
+  .login-card {
+    background: var(--blanco); border-radius: 16px; padding: 48px 40px;
+    width: 380px; box-shadow: 0 8px 40px rgba(0,0,0,.25);
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 32px;
+  }
+  .login-logo .logo-circle {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: var(--verde); display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .login-logo .logo-circle span { font-size: 30px; }
+  .login-logo h1 { font-family: var(--font-head); font-size: 22px; color: var(--verde-oscuro); }
+  .login-logo p { font-size: 12px; color: var(--gris-texto); margin-top: 2px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--gris-texto); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--gris-medio);
+    border-radius: var(--radio); font-family: var(--font-body); font-size: 13px;
+    background: var(--blanco); color: var(--negro); outline: none;
+    transition: border-color .15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--verde);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .login-card .btn-primary { width: 100%; justify-content: center; padding: 12px; font-size: 14px; margin-top: 6px; }
+
+  /* ─── APP SHELL ─────────────────────────────────────── */
+  #app-shell { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 230px; background: var(--verde-oscuro); color: #fff;
+    display: flex; flex-direction: column; flex-shrink: 0;
+    position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
+  }
+  .sidebar-brand {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .sidebar-brand h2 { font-family: var(--font-head); font-size: 17px; line-height: 1.2; }
+  .sidebar-brand span { font-size: 11px; opacity: .6; }
+
+  .sidebar nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border-radius: 0; transition: background .15s;
+    color: rgba(255,255,255,.78);
+  }
+  .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-item.active { background: var(--verde); color: #fff; }
+  .nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+
+  .sidebar-user {
+    padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.12);
+    font-size: 12px; opacity: .7;
+  }
+  .sidebar-user strong { display: block; opacity: 1; font-size: 13px; margin-bottom: 2px; }
+
+  /* CONTENT */
+  .content { margin-left: 230px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    background: var(--blanco); border-bottom: 1px solid var(--gris-medio);
+    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 90;
+  }
+  .topbar h3 { font-family: var(--font-head); font-size: 20px; color: var(--verde-oscuro); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .page { padding: 28px; display: none; }
+  .page.active { display: block; }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--blanco); border-radius: var(--radio); padding: 20px 22px;
+    box-shadow: var(--shadow); border-left: 4px solid var(--verde);
+  }
+  .kpi-card.orange { border-left-color: var(--naranja); }
+  .kpi-card.red    { border-left-color: var(--rojo); }
+  .kpi-card.blue   { border-left-color: var(--azul); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--gris-texto); font-weight: 600; margin-bottom: 8px; }
+  .kpi-value { font-family: var(--font-head); font-size: 32px; color: var(--negro); }
+  .kpi-sub   { font-size: 11px; color: var(--gris-texto); margin-top: 4px; }
+
+  /* CARDS PANEL */
+  .panel-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .card {
+    background: var(--blanco); border-radius: var(--radio); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--gris-claro);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-header h4 { font-size: 14px; font-weight: 600; color: var(--verde-oscuro); }
+  .card-body { padding: 0; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--gris-claro); padding: 10px 16px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--gris-texto); font-weight: 600; text-align: left;
+  }
+  tbody td { padding: 11px 16px; border-bottom: 1px solid var(--gris-claro); font-size: 13px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f2f8f2; }
+
+  /* ALERTAS */
+  .alert-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    transition: background .15s;
+  }
+  .alert-item:hover { background: var(--gris-claro); }
+  .alert-item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-red { background: var(--rojo); }
+  .dot-orange { background: var(--naranja); }
+  .dot-blue { background: var(--azul); }
+  .alert-item .al-text { font-size: 12px; color: var(--negro); line-height: 1.5; }
+  .alert-item .al-time { font-size: 11px; color: var(--gris-texto); margin-top: 2px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--gris-claro); margin-bottom: 20px; }
+  .tab {
+    padding: 10px 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--gris-texto); border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: color .15s;
+  }
+  .tab.active { color: var(--verde); border-bottom-color: var(--verde); }
+  .tab:hover { color: var(--verde-oscuro); }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+  .search-bar input { flex: 1; padding: 9px 14px; border: 1.5px solid var(--gris-medio); border-radius: var(--radio); font-family: var(--font-body); font-size: 13px; outline: none; }
+  .search-bar input:focus { border-color: var(--verde); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-header h3 { font-family: var(--font-head); font-size: 18px; color: var(--verde-oscuro); }
+
+  /* CALENDAR GRID */
+  .cal-toolbar {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  }
+  .cal-toolbar .cal-nav { display: flex; gap: 4px; }
+  .cal-nav-btn {
+    background: var(--gris-claro); border: none; border-radius: 6px;
+    padding: 6px 10px; cursor: pointer; font-size: 13px; color: var(--negro);
+  }
+  .cal-nav-btn:hover { background: var(--verde-claro); }
+  .cal-toolbar select { padding: 6px 10px; border: 1.5px solid var(--gris-medio); border-radius: 6px; font-family: var(--font-body); font-size: 13px; }
+  .cal-title { font-weight: 600; font-size: 14px; }
+
+  .cal-grid { display: grid; grid-template-columns: 70px repeat(5,1fr); border: 1px solid var(--gris-medio); border-radius: var(--radio); overflow: hidden; }
+  .cal-head { background: var(--gris-claro); padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--gris-texto); border-bottom: 1px solid var(--gris-medio); }
+  .cal-time { background: var(--gris-claro); padding: 8px 6px; text-align: center; font-size: 11px; color: var(--gris-texto); border-right: 1px solid var(--gris-medio); border-bottom: 1px solid var(--gris-claro); }
+  .cal-cell { padding: 4px; border-right: 1px solid var(--gris-claro); border-bottom: 1px solid var(--gris-claro); min-height: 40px; position: relative; cursor: default; }
+  .cal-event {
+    background: var(--verde); color: #fff; border-radius: 5px; padding: 3px 6px;
+    font-size: 11px; cursor: pointer; margin-bottom: 2px; line-height: 1.3;
+  }
+  .cal-event:hover { background: var(--verde-oscuro); }
+  .cal-event.orange { background: var(--naranja); }
+  .cal-event.blue   { background: var(--azul); }
+
+  /* FINANCE */
+  .finance-summary {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px;
+  }
+  .fin-card {
+    background: var(--blanco); border-radius: var(--radio); padding: 18px 20px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .fin-card .fin-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris-texto); font-weight: 600; margin-bottom: 6px; }
+  .fin-card .fin-value { font-family: var(--font-head); font-size: 24px; }
+  .fin-card.positive .fin-value { color: var(--verde); }
+  .fin-card.negative .fin-value { color: var(--rojo); }
+  .fin-card.neutral  .fin-value { color: var(--azul); }
+
+  /* LISTA ESPERA TABS */
+  .espera-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .espera-tab {
+    padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; background: var(--gris-claro); color: var(--gris-texto);
+    transition: all .15s;
+  }
+  .espera-tab.active { background: var(--verde); color: #fff; }
+
+  /* REPORTES CHART (fake) */
+  .chart-placeholder {
+    background: var(--gris-claro); border-radius: var(--radio);
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    color: var(--gris-texto); font-size: 13px; margin-bottom: 18px;
+  }
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding: 10px; }
+  .bar-group { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar {
+    width: 100%; border-radius: 4px 4px 0 0; background: var(--verde);
+    transition: height .3s;
+  }
+  .bar.alt { background: var(--verde-medio); }
+  .bar-label { font-size: 10px; color: var(--gris-texto); }
+
+  /* CONFIG */
+  .config-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  .config-card {
+    background: var(--blanco); border-radius: var(--radio); padding: 22px;
+    box-shadow: var(--shadow); cursor: pointer; transition: box-shadow .15s;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  }
+  .config-card:hover { box-shadow: 0 4px 20px rgba(30,60,35,.18); }
+  .config-card .icon { font-size: 28px; }
+  .config-card h5 { font-size: 14px; font-weight: 600; color: var(--verde-oscuro); }
+  .config-card p { font-size: 12px; color: var(--gris-texto); line-height: 1.5; }
+
+  /* ─── MODAL ─────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,30,12,.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 500; padding: 20px;
+  }
+  .modal {
+    background: var(--blanco); border-radius: 14px; width: 100%; max-width: 520px;
+    box-shadow: 0 12px 60px rgba(0,0,0,.28); max-height: 90vh; overflow-y: auto;
+  }
+  .modal-lg { max-width: 700px; }
+  .modal-header {
+    padding: 20px 24px 14px; border-bottom: 1px solid var(--gris-claro);
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--blanco); border-radius: 14px 14px 0 0;
+  }
+  .modal-header h4 { font-family: var(--font-head); font-size: 18px; color: var(--verde-oscuro); }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gris-texto); line-height: 1; }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer {
+    padding: 14px 24px 20px; border-top: 1px solid var(--gris-claro);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* Confirmacion toast */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 900;
+    background: var(--verde-oscuro); color: #fff;
+    padding: 14px 22px; border-radius: 10px; font-size: 13px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.25);
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* TERAPEUTA DETAIL */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .detail-item { background: var(--gris-claro); border-radius: 8px; padding: 12px 14px; }
+  .detail-item .detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris-texto); font-weight: 600; margin-bottom: 4px; }
+  .detail-item .detail-value { font-size: 13px; font-weight: 500; color: var(--negro); }
+
+  /* RFC toggle */
+  .rfc-section { display: none; }
+  .rfc-section.visible { display: block; }
+
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--verde);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+  .user-row { display: flex; align-items: center; gap: 12px; }
+
+  /* CIERRE SESION CONFIRM */
+  .confirm-icon { text-align: center; font-size: 48px; margin-bottom: 10px; }
+  .confirm-msg  { text-align: center; font-size: 14px; color: var(--gris-texto); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { background: var(--gris-claro); border-radius: 20px; height: 8px; overflow: hidden; margin-top: 6px; }
+  .progress-bar-fill { height: 100%; background: var(--verde); border-radius: 20px; transition: width .3s; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--verde-claro); color: var(--verde-oscuro); margin: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-circle"><span>🌱</span></div>
+      <h1>Crece Enriqueciendo Vidas</h1>
+      <p>Sistema de Gestión Clínica · Acceso Interno</p>
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="login-email" placeholder="usuario@crece.mx"/>
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-password" placeholder="••••••••"/>
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Iniciar Sesión</button>
+    <p style="text-align:center;margin-top:18px;font-size:12px;color:var(--gris-texto)">⚠️ Sistema de uso interno. Acceso restringido.</p>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app-shell" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>🌱 Crece</h2>
+      <span>Enriqueciendo Vidas</span>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('pacientes', this)">
+        <span class="icon">👥</span> Pacientes
+      </div>
+      <div class="nav-item" onclick="showPage('terapeutas', this)">
+        <span class="icon">🩺</span> Terapeutas
+      </div>
+      <div class="nav-item" onclick="showPage('calendario', this)">
+        <span class="icon">📅</span> Calendario General
+      </div>
+      <div class="nav-item" onclick="showPage('finanzas', this)">
+        <span class="icon">💰</span> Pagos y Finanzas
+      </div>
+      <div class="nav-item" onclick="showPage('espera', this)">
+        <span class="icon">⏳</span> Lista de Espera
+      </div>
+      <div class="nav-item" onclick="showPage('reportes', this)">
+        <span class="icon">📈</span> Reportes
+      </div>
+      <div class="nav-item" onclick="showPage('configuracion', this)">
+        <span class="icon">⚙️</span> Configuración
+      </div>
+      <div class="nav-item" style="margin-top:auto" onclick="openModal('modal-cerrar-sesion')">
+        <span class="icon">🚪</span> Cerrar Sesión
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <strong>Dra. Laura Mendoza</strong>
+      Directora General
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <div class="topbar">
+      <h3 id="topbar-title">Dashboard</h3>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:var(--gris-texto)">🕐 <span id="topbar-date"></span></span>
+        <div class="avatar">LM</div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Pacientes Activos</div>
+          <div class="kpi-value">87</div>
+          <div class="kpi-sub">↑ 3 este mes</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Citas Hoy</div>
+          <div class="kpi-value">24</div>
+          <div class="kpi-sub">4 pendientes de confirmar</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ingresos del Mes</div>
+          <div class="kpi-value">$48,200</div>
+          <div class="kpi-sub">Meta: $52,000</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Adeudos Pendientes</div>
+          <div class="kpi-value">$7,400</div>
+          <div class="kpi-sub">11 pacientes con adeudo</div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-header">
+            <h4>📋 Citas Programadas — Hoy</h4>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>Hora</th><th>Paciente</th><th>Terapeuta</th><th>Tipo</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr onclick="openModal('modal-detalle-cita')">
+                  <td>08:00</td><td>Ana García</td><td>Lic. Torres</td><td>Lenguaje</td><td><span class="badge badge-green">Confirmada</span></td>
+                </tr>
+                <tr onclick="openModal('modal-detalle-cita')">
+                  <td>09:00</td><td>Luis Pérez</td><td>Lic. Ramírez</td><td>Ocupacional</td><td><span class="badge badge-orange">Sin confirmar</span></td>
+                </tr>
+                <tr onclick="openModal('modal-detalle-cita')">
+                  <td>10:00</td><td>Sofía Ruiz</td><td>Lic. Torres</td><td>Psicología</td><td><span class="badge badge-green">Confirmada</span></td>
+                </tr>
+                <tr onclick="openModal('modal-detalle-cita')">
+                  <td>11:00</td><td>Diego Méndez</td><td>Lic. Vega</td><td>Aprendizaje</td><td><span class="badge badge-blue">En curso</span></td>
+                </tr>
+                <tr onclick="openModal('modal-detalle-cita')">
+                  <td>12:00</td><td>Valeria Soto</td><td>Lic. Ramírez</td><td>Lenguaje</td><td><span class="badge badge-orange">Sin confirmar</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h4>🔔 Alertas</h4></div>
+          <div class="card-body">
+            <div class="alert-list">
+              <div class="alert-item" onclick="openModal('modal-detalle-cita')">
+                <div class="dot dot-red"></div>
+                <div>
+                  <div class="al-text">Adeudo crítico: Luis Pérez — $2,400 (30 días)</div>
+                  <div class="al-time">Hace 2 horas</div>
+                </div>
+              </div>
+              <div class="alert-item" onclick="openModal('modal-detalle-cita')">
+                <div class="dot dot-orange"></div>
+                <div>
+                  <div class="al-text">Cita sin confirmar: Valeria Soto 12:00 pm</div>
+                  <div class="al-time">Hace 3 horas</div>
+                </div>
+              </div>
+              <div class="alert-item" onclick="openModal('modal-detalle-cita')">
+                <div class="dot dot-blue"></div>
+                <div>
+                  <div class="al-text">Lic. Torres — 3 hojas de sesión pendientes</div>
+                  <div class="al-time">Ayer</div>
+                </div>
+              </div>
+              <div class="alert-item" onclick="openModal('modal-detalle-cita')">
+                <div class="dot dot-orange"></div>
+                <div>
+                  <div class="al-text">5 pacientes en lista de espera sin respuesta</div>
+                  <div class="al-time">Hace 1 día</div>
+                </div>
+              </div>
+              <div class="alert-item" onclick="openModal('modal-detalle-cita')">
+                <div class="dot dot-red"></div>
+                <div>
+                  <div class="al-text">Factura pendiente de timbrar: Familia García</div>
+                  <div class="al-time">Hace 2 días</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PACIENTES ── -->
+    <div id="page-pacientes" class="page">
+      <div class="section-header">
+        <h3>Pacientes</h3>
+        <button class="btn btn-primary" onclick="openModal('modal-nuevo-paciente')">＋ Nuevo Paciente</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="🔍  Buscar por nombre o expediente…"/>
+        <select style="padding:9px 14px;border:1.5px solid var(--gris-medio);border-radius:var(--radio);font-family:var(--font-body);font-size:13px;">
+          <option>Todos los estados</option><option>Activo</option><option>Suspendido</option>
+        </select>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Expediente</th><th>Nombre</th><th>Terapeuta</th><th>Tipo de Terapia</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>#001</td><td>Ana García López</td><td>Lic. Torres</td><td>Lenguaje</td><td>L-M-V 10:00</td>
+              <td><span class="badge badge-green">Activo</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-paciente')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td>#002</td><td>Luis Pérez Garza</td><td>Lic. Ramírez</td><td>Ocupacional</td><td>M-J 09:00</td>
+              <td><span class="badge badge-orange">Adeudo</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-paciente')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td>#003</td><td>Sofía Ruiz Morales</td><td>Lic. Torres</td><td>Psicología</td><td>M-J 11:00</td>
+              <td><span class="badge badge-green">Activo</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-paciente')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td>#004</td><td>Diego Méndez Cruz</td><td>Lic. Vega</td><td>Aprendizaje</td><td>L-M-V 12:00</td>
+              <td><span class="badge badge-green">Activo</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-paciente')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td>#005</td><td>Valeria Soto Ibáñez</td><td>Lic. Ramírez</td><td>Lenguaje</td><td>M-J 13:00</td>
+              <td><span class="badge badge-red">Suspendido</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-paciente')">Ver perfil</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── TERAPEUTAS ── -->
+    <div id="page-terapeutas" class="page">
+      <div class="section-header">
+        <h3>Terapeutas</h3>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Nombre</th><th>Especialidad</th><th>Pacientes</th><th>Cédula</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-row"><div class="avatar" style="width:32px;height:32px;font-size:13px">MT</div> Lic. María Torres</div></td>
+              <td>Lenguaje y Comunicación</td><td>18</td><td>CEd. 1234567</td>
+              <td><span class="badge badge-green">Activa</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-terapeuta')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-row"><div class="avatar" style="width:32px;height:32px;font-size:13px">AR</div> Lic. Andrea Ramírez</div></td>
+              <td>Terapia Ocupacional</td><td>14</td><td>CEd. 7654321</td>
+              <td><span class="badge badge-green">Activa</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-terapeuta')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-row"><div class="avatar" style="width:32px;height:32px;font-size:13px">KV</div> Lic. Karen Vega</div></td>
+              <td>Aprendizaje</td><td>12</td><td>CEd. 9988776</td>
+              <td><span class="badge badge-orange">Permiso</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-terapeuta')">Ver perfil</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-row"><div class="avatar" style="width:32px;height:32px;font-size:13px">PG</div> Lic. Paola Guerrero</div></td>
+              <td>Psicología Infantil</td><td>20</td><td>CEd. 4455667</td>
+              <td><span class="badge badge-green">Activa</span></td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-perfil-terapeuta')">Ver perfil</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CALENDARIO ── -->
+    <div id="page-calendario" class="page">
+      <div class="section-header"><h3>Calendario General</h3></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'cal-tab')">Semana</div>
+        <div class="tab" onclick="switchTab(this,'cal-tab')">Por Terapeuta</div>
+        <div class="tab" onclick="switchTab(this,'cal-tab')">Mes</div>
+        <div class="tab" onclick="switchTab(this,'cal-tab')">Día</div>
+      </div>
+      <div class="cal-toolbar">
+        <div class="cal-nav">
+          <button class="cal-nav-btn">◀</button>
+          <button class="cal-nav-btn">▶</button>
+        </div>
+        <span class="cal-title">20 – 24 de enero, 2025</span>
+        <select>
+          <option>Todas las terapeutas</option>
+          <option>Lic. Torres</option>
+          <option>Lic. Ramírez</option>
+          <option>Lic. Vega</option>
+          <option>Lic. Guerrero</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="cal-grid">
+            <div class="cal-head"></div>
+            <div class="cal-head">LUN 20</div>
+            <div class="cal-head">MAR 21</div>
+            <div class="cal-head">MIÉ 22</div>
+            <div class="cal-head">JUE 23</div>
+            <div class="cal-head">VIE 24</div>
+
+            <div class="cal-time">08:00</div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Ana G. – Torres</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Sofía R. – Torres</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Ana G. – Torres</div></div>
+
+            <div class="cal-time">09:00</div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event orange" onclick="openModal('modal-detalle-cita')">Luis P. – Ramírez</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event orange" onclick="openModal('modal-detalle-cita')">Luis P. – Ramírez</div></div>
+            <div class="cal-cell"></div>
+
+            <div class="cal-time">10:00</div>
+            <div class="cal-cell"><div class="cal-event blue" onclick="openModal('modal-detalle-cita')">Diego M. – Vega</div></div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Ana G. – Torres</div></div>
+            <div class="cal-cell"><div class="cal-event blue" onclick="openModal('modal-detalle-cita')">Diego M. – Vega</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event blue" onclick="openModal('modal-detalle-cita')">Diego M. – Vega</div></div>
+
+            <div class="cal-time">11:00</div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Sofía R. – Torres</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event" onclick="openModal('modal-detalle-cita')">Sofía R. – Torres</div></div>
+            <div class="cal-cell"></div>
+
+            <div class="cal-time">12:00</div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event orange" onclick="openModal('modal-detalle-cita')">Valeria S. – Ramírez</div></div>
+            <div class="cal-cell"></div>
+            <div class="cal-cell"><div class="cal-event orange" onclick="openModal('modal-detalle-cita')">Valeria S. – Ramírez</div></div>
+            <div class="cal-cell"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FINANZAS ── -->
+    <div id="page-finanzas" class="page">
+      <div class="section-header"><h3>Pagos y Finanzas</h3>
+        <button class="btn btn-primary" onclick="showToast('📤 Exportando reporte…')">Exportar</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'fin-tab')">Hoy</div>
+        <div class="tab" onclick="switchTab(this,'fin-tab')">Semana</div>
+        <div class="tab" onclick="switchTab(this,'fin-tab')">Mes</div>
+        <div class="tab" onclick="switchTab(this,'fin-tab')">Año</div>
+      </div>
+      <div class="finance-summary">
+        <div class="fin-card positive">
+          <div class="fin-label">Ingresos del mes</div>
+          <div class="fin-value">$48,200</div>
+        </div>
+        <div class="fin-card negative">
+          <div class="fin-label">Pagos a Terapeutas</div>
+          <div class="fin-value">$21,600</div>
+        </div>
+        <div class="fin-card negative">
+          <div class="fin-label">Gastos Operativos</div>
+          <div class="fin-value">$8,300</div>
+        </div>
+        <div class="fin-card neutral">
+          <div class="fin-label">Saldo Neto</div>
+          <div class="fin-value">$18,300</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h4>Movimientos del Período</h4></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Fecha</th><th>Descripción</th><th>Tipo</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>20 ene</td><td>Pago mensualidad — Ana García</td><td>Ingreso</td><td style="color:var(--verde)">+$2,400</td><td><span class="badge badge-green">Pagado</span></td></tr>
+              <tr><td>20 ene</td><td>Pago terapeuta — Lic. Torres</td><td>Egreso</td><td style="color:var(--rojo)">-$5,400</td><td><span class="badge badge-green">Liquidado</span></td></tr>
+              <tr><td>21 ene</td><td>Pago mensualidad — Diego Méndez</td><td>Ingreso</td><td style="color:var(--verde)">+$2,800</td><td><span class="badge badge-green">Pagado</span></td></tr>
+              <tr><td>21 ene</td><td>Renta cubículo extra</td><td>Egreso</td><td style="color:var(--rojo)">-$1,200</td><td><span class="badge badge-green">Pagado</span></td></tr>
+              <tr><td>22 ene</td><td>Adeudo pendiente — Luis Pérez</td><td>Adeudo</td><td style="color:var(--naranja)">$2,400</td><td><span class="badge badge-red">Pendiente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LISTA ESPERA ── -->
+    <div id="page-espera" class="page">
+      <div class="section-header"><h3>Lista de Espera</h3></div>
+      <div class="espera-tabs">
+        <div class="espera-tab active" onclick="switchEsperaTab(this)">En Espera (12)</div>
+        <div class="espera-tab" onclick="switchEsperaTab(this)">Llenando Docs (5)</div>
+        <div class="espera-tab" onclick="switchEsperaTab(this)">Sin Interés (3)</div>
+        <div class="espera-tab" onclick="switchEsperaTab(this)">Dados de Alta (8)</div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Nombre</th><th>Tipo de Terapia</th><th>Fecha de Ingreso</th><th>Días en Espera</th><th>Notas</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Carlos Ibáñez</td><td>Lenguaje</td><td>05 ene 2025</td><td>15 días</td>
+              <td>Pendiente evaluación</td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-detalle-espera')">Ver detalle</button></td>
+            </tr>
+            <tr>
+              <td>Paula Herrera</td><td>Ocupacional</td><td>08 ene 2025</td><td>12 días</td>
+              <td>Docs incompletos</td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-detalle-espera')">Ver detalle</button></td>
+            </tr>
+            <tr>
+              <td>Roberto Salas</td><td>Aprendizaje</td><td>10 ene 2025</td><td>10 días</td>
+              <td>Esperando turno</td>
+              <td><button class="btn btn-sm btn-secondary" onclick="openModal('modal-detalle-espera')">Ver detalle</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── REPORTES ── -->
+    <div id="page-reportes" class="page">
+      <div class="section-header">
+        <h3>Reportes</h3>
+        <button class="btn btn-primary" onclick="showToast('📤 Exportando reporte PDF…')">Exportar PDF</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'rep-tab')">Financiero</div>
+        <div class="tab" onclick="switchTab(this,'rep-tab')">Asistencia</div>
+        <div class="tab" onclick="switchTab(this,'rep-tab')">Por Terapeuta</div>
+        <div class="tab" onclick="switchTab(this,'rep-tab')">Anual</div>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:20px">
+        <div class="kpi-card"><div class="kpi-label">Total Pacientes</div><div class="kpi-value">87</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Asistencia Mensual</div><div class="kpi-value">94%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Ingresos Anuales</div><div class="kpi-value">$521k</div></div>
+        <div class="kpi-card orange"><div class="kpi-label">Terapeutas Activas</div><div class="kpi-value">7</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h4>📊 Ingresos por Mes — 2025</h4></div>
+        <div class="card-body" style="padding:20px">
+          <div class="bar-chart">
+            <div class="bar-group"><div class="bar" style="height:80px"></div><div class="bar-label">ENE</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:110px"></div><div class="bar-label">FEB</div></div>
+            <div class="bar-group"><div class="bar" style="height:95px"></div><div class="bar-label">MAR</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:130px"></div><div class="bar-label">ABR</div></div>
+            <div class="bar-group"><div class="bar" style="height:120px"></div><div class="bar-label">MAY</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:100px"></div><div class="bar-label">JUN</div></div>
+            <div class="bar-group"><div class="bar" style="height:140px"></div><div class="bar-label">JUL</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:125px"></div><div class="bar-label">AGO</div></div>
+            <div class="bar-group"><div class="bar" style="height:115px"></div><div class="bar-label">SEP</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:135px"></div><div class="bar-label">OCT</div></div>
+            <div class="bar-group"><div class="bar" style="height:150px"></div><div class="bar-label">NOV</div></div>
+            <div class="bar-group"><div class="bar alt" style="height:48px"></div><div class="bar-label">DIC</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONFIGURACIÓN ── -->
+    <div id="page-configuracion" class="page">
+      <div class="section-header"><h3>Configuración</h3></div>
+      <div class="config-grid">
+        <div class="config-card" onclick="openModal('modal-config-centro')">
+          <div class="icon">🏥</div>
+          <h5>Datos del Centro</h5>
+          <p>Nombre, dirección, teléfono y logo del centro terapéutico.</p>
+        </div>
+        <div class="config-card" onclick="openModal('modal-config-costos')">
+          <div class="icon">💵</div>
+          <h5>Costos y Tarifas</h5>
+          <p>Define el costo por sesión para cada tipo de terapia.</p>
+        </div>
+        <div class="config-card" onclick="openModal('modal-config-usuarios')">
+          <div class="icon">👤</div>
+          <h5>Gestión de Usuarios</h5>
+          <p>Administra usuarios y asigna roles del sistema.</p>
+        </div>
+        <div class="config-card" onclick="openModal('modal-config-notif')">
+          <div class="icon">🔔</div>
+          <h5>Notificaciones</h5>
+          <p>Configura alertas automáticas por WhatsApp y correo.</p>
+        </div>
+        <div class="config-card" onclick="openModal('modal-config-sat')">
+          <div class="icon">🧾</div>
+          <h5>Facturación SAT</h5>
+          <p>Certificados, RFC y configuración de timbrado fiscal.</p>
+        </div>
+        <div class="config-card" onclick="openModal('modal-config-seguridad')">
+          <div class="icon">🔒</div>
+          <h5>Seguridad</h5>
+          <p>Cambiar contraseña, sesiones activas y auditoría.</p>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /content -->
+</div><!-- /app-shell -->
+
+<!-- ══════════════════ MODALES ══════════════════ -->
+
+<!-- MODAL: DETALLE CITA -->
+<div id="modal-detalle-cita" class="modal-overlay hidden" onclick="overlayClose(event,'modal-detalle-cita')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>📅 Detalle de Cita</h4>
+      <button class="modal-close" onclick="closeModal('modal-detalle-cita')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Paciente</div><div class="detail-value">Ana García López</div></div>
+        <div class="detail-item"><div class="detail-label">Fecha</div><div class="detail-value">Lun 20 ene 2025</div></div>
+        <div class="detail-item"><div class="detail-label">Hora</div><div class="detail-value">08:00 – 09:00 am</div></div>
+        <div class="detail-item"><div class="detail-label">Terapeuta</div><div class="detail-value">Lic. María Torres</div></div>
+        <div class="detail-item"><div class="detail-label">Tipo de Terapia</div><div class="detail-value">Lenguaje y Comunicación</div></div>
+        <div class="detail-item"><div class="detail-label">Estado</div><div class="detail-value"><span class="badge badge-green">Confirmada</span></div></div>
+        <div class="detail-item"><div class="detail-label">Cubículo</div><div class="detail-value">C-03</div></div>
+        <div class="detail-item"><div class="detail-label">Modalidad</div><div class="detail-value">Presencial</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detalle-cita')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO PACIENTE -->
+<div id="modal-nuevo-paciente" class="modal-overlay hidden" onclick="overlayClose(event,'modal-nuevo-paciente')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4>👤 Registrar Nuevo Paciente</h4>
+      <button class="modal-close" onclick="closeModal('modal-nuevo-paciente')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre(s)</label><input type="text" placeholder="Nombre del paciente"/></div>
+        <div class="form-group"><label>Apellidos</label><input type="text" placeholder="Apellidos del paciente"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha de Nacimiento</label><input type="date"/></div>
+        <div class="form-group"><label>Tipo de Terapia</label>
+          <select><option>Lenguaje</option><option>Ocupacional</option><option>Aprendizaje</option><option>Psicología</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Nombre del Tutor / Padre o Madre</label><input type="text" placeholder="Nombre completo del tutor"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Teléfono (WhatsApp)</label><input type="tel" placeholder="+52 81 0000 0000"/></div>
+        <div class="form-group"><label>Correo Electrónico</label><input type="email" placeholder="correo@ejemplo.com"/></div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="chk-factura" onchange="toggleRFC()" style="width:auto"/>
+          <span>¿Requiere factura?</span>
+        </label>
+      </div>
+      <div class="rfc-section" id="rfc-section">
+        <div class="form-row">
+          <div class="form-group"><label>RFC Fiscal</label><input type="text" placeholder="XXXX000000XXX"/></div>
+          <div class="form-group"><label>Razón Social</label><input type="text" placeholder="Razón social para facturación"/></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-nuevo-paciente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nuevo-paciente');showToast('✅ Paciente registrado. Confirmación enviada al tutor por WhatsApp.')">Guardar y Enviar Confirmación</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PERFIL PACIENTE -->
+<div id="modal-perfil-paciente" class="modal-overlay hidden" onclick="overlayClose(event,'modal-perfil-paciente')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4>📋 Perfil del Paciente</h4>
+      <button class="modal-close" onclick="closeModal('modal-perfil-paciente')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div class="avatar" style="width:56px;height:56px;font-size:22px">AG</div>
+        <div>
+          <div style="font-size:18px;font-weight:600">Ana García López</div>
+          <div style="font-size:12px;color:var(--gris-texto)">Expediente #001 · 7 años · <span class="badge badge-green">Activo</span></div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Tutor</div><div class="detail-value">Carmen López</div></div>
+        <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value">+52 81 1234 5678</div></div>
+        <div class="detail-item"><div class="detail-label">Correo</div><div class="detail-value">carmen@mail.com</div></div>
+        <div class="detail-item"><div class="detail-label">Tipo de Terapia</div><div class="detail-value">Lenguaje y Comunicación</div></div>
+        <div class="detail-item"><div class="detail-label">Terapeuta</div><div class="detail-value">Lic. María Torres</div></div>
+        <div class="detail-item"><div class="detail-label">Horario</div><div class="detail-value">L-M-V · 10:00 am</div></div>
+        <div class="detail-item"><div class="detail-label">Inicio de Tratamiento</div><div class="detail-value">01 sep 2024</div></div>
+        <div class="detail-item"><div class="detail-label">Sesiones Completadas</div><div class="detail-value">82</div></div>
+      </div>
+      <div style="margin-top:18px">
+        <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Historial de Pagos</div>
+        <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Jan 2025</td><td>12 sesiones</td><td>$2,400</td><td><span class="badge badge-green">Pagado</span></td></tr>
+          <tr><td>Dic 2024</td><td>12 sesiones</td><td>$2,400</td><td><span class="badge badge-green">Pagado</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-perfil-paciente')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PERFIL TERAPEUTA -->
+<div id="modal-perfil-terapeuta" class="modal-overlay hidden" onclick="overlayClose(event,'modal-perfil-terapeuta')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4>🩺 Perfil de Terapeuta</h4>
+      <button class="modal-close" onclick="closeModal('modal-perfil-terapeuta')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+        <div class="avatar" style="width:56px;height:56px;font-size:22px">MT</div>
+        <div>
+          <div style="font-size:18px;font-weight:600">Lic. María Torres Herrera</div>
+          <div style="font-size:12px;color:var(--gris-texto)">Lenguaje y Comunicación · CEd. 1234567 · <span class="badge badge-green">Activa</span></div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Correo</div><div class="detail-value">matorres@crece.mx</div></div>
+        <div class="detail-item"><div class="detail-label">Teléfono</div><div class="detail-value">+52 81 9876 5432</div></div>
+        <div class="detail-item"><div class="detail-label">Pacientes Activos</div><div class="detail-value">18</div></div>
+        <div class="detail-item"><div class="detail-label">Horario de Trabajo</div><div class="detail-value">L-V · 07:00 – 14:00</div></div>
+        <div class="detail-item"><div class="detail-label">Costo por Sesión</div><div class="detail-value">$300</div></div>
+        <div class="detail-item"><div class="detail-label">Pago Mensual Aprox.</div><div class="detail-value">$5,400</div></div>
+      </div>
+      <div style="margin-top:18px">
+        <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Documentos</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag">📄 Cédula profesional</span>
+          <span class="tag">📄 INE</span>
+          <span class="tag">📄 Contrato firmado</span>
+          <span class="tag">📄 CV</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-perfil-terapeuta')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE LISTA ESPERA -->
+<div id="modal-detalle-espera" class="modal-overlay hidden" onclick="overlayClose(event,'modal-detalle-espera')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4>⏳ Paciente en Lista de Espera</h4>
+      <button class="modal-close" onclick="closeModal('modal-detalle-espera')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Nombre</div><div class="detail-value">Carlos Ibáñez</div></div>
+        <div class="detail-item"><div class="detail-label">Estado</div><div class="detail-value"><span class="badge badge-orange">En Espera</span></div></div>
+        <div class="detail-item"><div class="detail-label">Tipo de Terapia</div><div class="detail-value">Lenguaje</div></div>
+        <div class="detail-item"><div class="detail-label">Fecha de Ingreso</div><div class="detail-value">05 ene 2025</div></div>
+        <div class="detail-item"><div class="detail-label">Días en Espera</div><div class="detail-value">15 días</div></div>
+        <div class="detail-item"><div class="detail-label">Tutor</div><div class="detail-value">Roberto Ibáñez</div></div>
+      </div>
+      <div class="form-group" style="margin-top:18px">
+        <label>Documentos</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <span class="tag">✅ Solicitud</span>
+          <span class="tag" style="background:#fde8cc;color:#7a3d00">⚠️ Evaluación pendiente</span>
+          <span class="tag" style="background:#fde8cc;color:#7a3d00">⚠️ CURP</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea placeholder="Notas sobre el caso…">Paciente en evaluación inicial. Pendiente resultado de valoración por pediatra.</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detalle-espera')">Cerrar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-detalle-espera');showToast('📝 Notas guardadas correctamente.')">Guardar Notas</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG USUARIOS -->
+<div id="modal-config-usuarios" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-usuarios')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h4>👤 Gestión de Usuarios y Roles</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-usuarios')">×</button>
+    </div>
+    <div class="modal-body">
+      <table>
+        <thead><tr><th>Usuario</th><th>Correo</th><th>Rol Actual</th><th>Cambiar Rol</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Laura Mendoza</td><td>laura@crece.mx</td><td><span class="badge badge-green">Directora</span></td>
+            <td><select style="padding:5px 10px;border:1.5px solid var(--gris-medio);border-radius:6px;font-size:12px"><option>Directora</option></select></td>
+          </tr>
+          <tr>
+            <td>Patricia Soto</td><td>psoto@crece.mx</td><td><span class="badge badge-blue">Coordinadora</span></td>
+            <td><select style="padding:5px 10px;border:1.5px solid var(--gris-medio);border-radius:6px;font-size:12px"><option>Coordinadora</option><option>Directora</option><option>Enc. Pagos</option></select></td>
+          </tr>
+          <tr>
+            <td>Fernanda Díaz</td><td>fdiaz@crece.mx</td><td><span class="badge badge-orange">Enc. Pagos</span></td>
+            <td><select style="padding:5px 10px;border:1.5px solid var(--gris-medio);border-radius:6px;font-size:12px"><option>Enc. Pagos</option><option>Coordinadora</option></select></td>
+          </tr>
+          <tr>
+            <td>María Torres</td><td>matorres@crece.mx</td><td><span class="badge badge-gray">Terapeuta</span></td>
+            <td><select style="padding:5px 10px;border:1.5px solid var(--gris-medio);border-radius:6px;font-size:12px"><option>Terapeuta</option><option>Coordinadora</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-usuarios')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-usuarios');showToast('✅ Roles actualizados correctamente.')">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG CENTRO -->
+<div id="modal-config-centro" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-centro')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>🏥 Datos del Centro</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-centro')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nombre del Centro</label><input type="text" value="Crece Enriqueciendo Vidas"/></div>
+      <div class="form-group"><label>Dirección</label><input type="text" value="Av. Madero 1200, Monterrey, N.L."/></div>
+      <div class="form-group"><label>Teléfono</label><input type="tel" value="+52 81 0000 0000"/></div>
+      <div class="form-group"><label>Correo de contacto</label><input type="email" value="contacto@crece.mx"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-centro')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-centro');showToast('✅ Datos del centro guardados.')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG COSTOS -->
+<div id="modal-config-costos" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-costos')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>💵 Costos y Tarifas por Sesión</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-costos')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Terapia de Lenguaje</label><input type="number" value="200"/></div>
+      <div class="form-group"><label>Terapia Ocupacional</label><input type="number" value="220"/></div>
+      <div class="form-group"><label>Aprendizaje</label><input type="number" value="190"/></div>
+      <div class="form-group"><label>Psicología Infantil</label><input type="number" value="250"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-costos')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-costos');showToast('✅ Tarifas actualizadas.')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG NOTIFICACIONES -->
+<div id="modal-config-notif" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-notif')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>🔔 Configuración de Notificaciones</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-notif')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked style="width:auto"/> Recordatorio de cita 24h antes (WhatsApp)</label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked style="width:auto"/> Confirmación de pago (WhatsApp + correo)</label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked style="width:auto"/> Alerta de adeudo al tutor (correo)</label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" style="width:auto"/> Resumen semanal a Directora</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-notif')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-notif');showToast('✅ Notificaciones guardadas.')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG SAT -->
+<div id="modal-config-sat" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-sat')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>🧾 Facturación SAT</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-sat')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>RFC del Centro</label><input type="text" value="CEV200101XXX"/></div>
+      <div class="form-group"><label>Razón Social</label><input type="text" value="Crece Enriqueciendo Vidas S.C."/></div>
+      <div class="form-group"><label>Régimen Fiscal</label><select><option>605 – Sueldos y Salarios</option><option>612 – Personas Físicas con Actividad</option></select></div>
+      <div class="form-group"><label>Certificado CSD (.cer)</label><input type="file"/></div>
+      <div class="form-group"><label>Llave privada (.key)</label><input type="file"/></div>
+      <div class="form-group"><label>Contraseña CSD</label><input type="password"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-sat')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-sat');showToast('✅ Configuración SAT guardada.')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIG SEGURIDAD -->
+<div id="modal-config-seguridad" class="modal-overlay hidden" onclick="overlayClose(event,'modal-config-seguridad')">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>🔒 Seguridad</h4>
+      <button class="modal-close" onclick="closeModal('modal-config-seguridad')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Contraseña Actual</label><input type="password" placeholder="Contraseña actual"/></div>
+      <div class="form-group"><label>Nueva Contraseña</label><input type="password" placeholder="Nueva contraseña"/></div>
+      <div class="form-group"><label>Confirmar Nueva Contraseña</label><input type="password" placeholder="Repite la nueva contraseña"/></div>
+      <div style="margin-top:16px;padding:12px;background:var(--gris-claro);border-radius:8px;font-size:12px;color:var(--gris-texto)">
+        🖥️ <strong>Sesiones activas:</strong> 1 sesión — Chrome · Monterrey, MX · Ahora mismo
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-config-seguridad')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-config-seguridad');showToast('✅ Contraseña actualizada.')">Cambiar Contraseña</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CERRAR SESIÓN -->
+<div id="modal-cerrar-sesion" class="modal-overlay hidden" onclick="overlayClose(event,'modal-cerrar-sesion')">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h4>Cerrar Sesión</h4>
+      <button class="modal-close" onclick="closeModal('modal-cerrar-sesion')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">🚪</div>
+      <p class="confirm-msg">¿Estás segura de que deseas cerrar la sesión del sistema?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cerrar-sesion')">Cancelar</button>
+      <button class="btn btn-danger" onclick="doLogout()">Sí, cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  // ─── DATE
+  document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+
+  // ─── LOGIN
+  function doLogin(){
+    const e = document.getElementById('login-email').value;
+    const p = document.getElementById('login-password').value;
+    if(!e || !p){ showToast('⚠️ Ingresa tu correo y contraseña.'); return; }
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+  }
+
+  // ─── LOGOUT
+  function doLogout(){
+    closeModal('modal-cerrar-sesion');
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-email').value='';
+    document.getElementById('login-password').value='';
+  }
+
+  // ─── PAGE NAVIGATION
+  const titles = {
+    dashboard:'Dashboard', pacientes:'Pacientes', terapeutas:'Terapeutas',
+    calendario:'Calendario General', finanzas:'Pagos y Finanzas',
+    espera:'Lista de Espera', reportes:'Reportes', configuracion:'Configuración'
+  };
+  function showPage(id, el){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    el.classList.add('active');
+    document.getElementById('topbar-title').textContent = titles[id]||id;
+  }
+
+  // ─── TABS
+  function switchTab(el, group){
+    el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function switchEsperaTab(el){
+    document.querySelectorAll('.espera-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ─── MODALS
+  function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+  function overlayClose(e, id){ if(e.target.classList.contains('modal-overlay')) closeModal(id); }
+
+  // ─── RFC TOGGLE
+  function toggleRFC(){
+    const chk = document.getElementById('chk-factura');
+    document.getElementById('rfc-section').classList.toggle('visible', chk.checked);
+  }
+
+  // ─── TOAST
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+  }
+
+  // Enter en login
+  document.addEventListener('keydown', e => {
+    if(e.key==='Enter' && !document.getElementById('login-screen').classList.contains('hidden')) doLogin();
+  });
+</script>
+</body>
+</html>
